@@ -1,0 +1,193 @@
+{
+  "design_system": {
+    "identity": {
+      "name": "MANIFEST",
+      "tagline": "SEEING IS BELIEVING",
+      "brand_archetype": "Swiss Control Room",
+      "emotional_tone": "Authoritative, Transparent, Tactile, Efficient",
+      "visual_metaphor": "Architectural Blueprints meets High-Speed Finance"
+    },
+    "typography": {
+      "font_family": {
+        "headings": "Outfit, sans-serif",
+        "body": "Public Sans, sans-serif",
+        "mono": "JetBrains Mono, monospace"
+      },
+      "scaling": {
+        "h1": "text-4xl md:text-5xl font-bold tracking-tight leading-none",
+        "h2": "text-3xl md:text-4xl font-semibold tracking-tight",
+        "h3": "text-2xl font-semibold tracking-normal",
+        "body_large": "text-lg leading-relaxed",
+        "body_base": "text-base leading-relaxed text-slate-600",
+        "caption": "text-xs font-medium uppercase tracking-wider text-slate-500"
+      },
+      "rules": [
+        "Never use Inter for headings.",
+        "Use 'tracking-tight' for all headings larger than 24px.",
+        "Use 'tracking-wider' for all uppercase captions.",
+        "Headings must be Dark Slate (#0F172A), never pure black."
+      ]
+    },
+    "colors": {
+      "palette": {
+        "primary": {
+          "DEFAULT": "#0F172A",
+          "foreground": "#F8FAFC",
+          "description": "Deep Navy (Slate 900) - Used for Sidebar, Headers, Primary Text"
+        },
+        "secondary": {
+          "DEFAULT": "#F97316",
+          "foreground": "#FFFFFF",
+          "description": "Safety Orange (Orange 500) - Used for CTAs, Highlights, 'Action' items"
+        },
+        "accent": {
+          "DEFAULT": "#0EA5E9",
+          "foreground": "#FFFFFF",
+          "description": "Blueprint Blue (Sky 500) - Used for Information, Links, Active States"
+        },
+        "background": {
+          "DEFAULT": "#F8FAFC",
+          "paper": "#FFFFFF",
+          "subtle": "#F1F5F9"
+        },
+        "status": {
+          "success": "#10B981",
+          "warning": "#F59E0B",
+          "error": "#EF4444",
+          "info": "#3B82F6"
+        }
+      },
+      "gradients": {
+        "subtle_glow": "bg-gradient-to-br from-slate-50 to-slate-100",
+        "active_state": "bg-gradient-to-r from-orange-500 to-orange-600"
+      },
+      "rules": [
+        "NO PURPLE or TEAL gradients.",
+        "Use Orange (#F97316) sparingly for primary actions (Submit, Approve).",
+        "Use Navy (#0F172A) for structural dominance.",
+        "Backgrounds should be 'Paper White' (#F8FAFC), not sterile #FFFFFF."
+      ]
+    },
+    "layout": {
+      "spacing_system": {
+        "base": "0.25rem",
+        "container_padding": "p-6 md:p-8 lg:p-12",
+        "section_gap": "gap-8 md:gap-12",
+        "component_gap": "gap-4"
+      },
+      "grids": {
+        "dashboard": "grid grid-cols-1 md:grid-cols-12 gap-6",
+        "form": "grid grid-cols-1 md:grid-cols-2 gap-8",
+        "card_grid": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+      },
+      "containers": {
+        "max_width": "max-w-7xl mx-auto",
+        "card_style": "bg-white border border-slate-200 shadow-sm rounded-lg"
+      }
+    },
+    "components": {
+      "buttons": {
+        "primary": "bg-slate-900 text-white hover:bg-slate-800 shadow-md rounded-md px-6 py-2.5 font-medium transition-all active:scale-95",
+        "secondary": "bg-white text-slate-900 border border-slate-200 hover:bg-slate-50 hover:border-slate-300 shadow-sm rounded-md px-6 py-2.5 font-medium transition-all",
+        "accent": "bg-orange-500 text-white hover:bg-orange-600 shadow-md rounded-md px-6 py-2.5 font-medium transition-all"
+      },
+      "cards": {
+        "default": "bg-white border border-slate-200 rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow duration-300",
+        "interactive": "group relative overflow-hidden bg-white border border-slate-200 rounded-lg p-6 hover:border-orange-200 transition-colors"
+      },
+      "inputs": {
+        "default": "flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+      },
+      "status_badges": {
+        "base": "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+        "variants": {
+          "pending": "bg-amber-100 text-amber-800 border border-amber-200",
+          "approved": "bg-emerald-100 text-emerald-800 border border-emerald-200",
+          "rejected": "bg-red-100 text-red-800 border border-red-200",
+          "draft": "bg-slate-100 text-slate-800 border border-slate-200"
+        }
+      }
+    },
+    "visual_enhancers": {
+      "shadows": {
+        "soft": "0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)",
+        "sharp": "4px 4px 0px 0px rgba(15, 23, 42, 0.1)"
+      },
+      "borders": {
+        "subtle": "1px solid #E2E8F0",
+        "focus": "2px solid #0F172A"
+      },
+      "textures": {
+        "noise": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E\")"
+      }
+    },
+    "motion": {
+      "transitions": {
+        "default": "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
+        "smooth": "all 0.5s cubic-bezier(0.16, 1, 0.3, 1)"
+      },
+      "animations": {
+        "fade_in": {
+          "initial": { "opacity": 0, "y": 10 },
+          "animate": { "opacity": 1, "y": 0 },
+          "transition": { "duration": 0.4 }
+        },
+        "stagger_children": {
+          "animate": { "transition": { "staggerChildren": 0.1 } }
+        }
+      }
+    },
+    "accessibility": {
+      "rules": [
+        "Ensure 4.5:1 contrast ratio for normal text.",
+        "Use 'focus-visible' rings for keyboard navigation.",
+        "All images must have alt text.",
+        "Do not rely on color alone for status (use icons/text)."
+      ]
+    }
+  },
+  "assets": {
+    "images": {
+      "login_background": {
+        "url": "https://images.unsplash.com/photo-1686676104932-3d7b6bbaef52?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBvZmZpY2UlMjBidWlsZGluZyUyMGFyY2hpdGVjdHVyZSUyMGdsYXNzfGVufDB8fHx8MTc2NzIwMTMxMHww&ixlib=rb-4.1.0&q=85",
+        "alt": "Modern glass office building representing transparency",
+        "usage": "Login page background with overlay"
+      },
+      "site_manager_persona": {
+        "url": "https://images.unsplash.com/photo-1659353587228-5dbbebb5d98f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHwxfHxjb25zdHJ1Y3Rpb24lMjBzaXRlJTIwbWFuYWdlciUyMHRhYmxldHxlbnwwfHx8fDE3NjcyMDEzMTJ8MA&ixlib=rb-4.1.0&q=85",
+        "alt": "Site manager with tablet",
+        "usage": "Dashboard welcome widget or profile placeholder"
+      },
+      "team_collaboration": {
+        "url": "https://images.unsplash.com/photo-1758691736975-9f7f643d178e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHwxfHxjb3Jwb3JhdGUlMjB0ZWFtJTIwbWVldGluZyUyMGRpdmVyc2V8ZW58MHx8fHwxNzY3MjAxMzE0fDA&ixlib=rb-4.1.0&q=85",
+        "alt": "Diverse corporate team",
+        "usage": "Team performance section or About page"
+      },
+      "abstract_texture": {
+        "url": "https://images.unsplash.com/photo-1659965825159-90cac4685aae?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzF8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMGFyY2hpdGVjdHVyYWwlMjBibHVlcHJpbnQlMjB0ZXh0dXJlfGVufDB8fHx8MTc2NzIwMTMxNXww&ixlib=rb-4.1.0&q=85",
+        "alt": "White architectural texture",
+        "usage": "Subtle background for cards or headers"
+      }
+    },
+    "icons": {
+      "library": "lucide-react",
+      "style": "Stroke width 1.5px, size 20px for UI, 24px for Nav"
+    }
+  },
+  "implementation_guide": {
+    "steps": [
+      "1. Install dependencies: `npm install lucide-react framer-motion clsx tailwind-merge sonner`",
+      "2. Update `tailwind.config.js` with the new color palette and font families.",
+      "3. Create a `Layout` component that includes the Sidebar and Header.",
+      "4. Build the `Dashboard` using the 'Bento' grid system.",
+      "5. Implement `Annexure A` and `Annexure B` forms using Shadcn Form components but styled with the new guidelines."
+    ],
+    "universal_guidelines": [
+      "Avoid 'AI Slop': No generic gradients, no centered text blocks without purpose.",
+      "Use 'sonner' for all notifications.",
+      "Ensure all interactive elements have `data-testid`.",
+      "Use `clsx` and `tailwind-merge` for class conditional logic.",
+      "Mobile First: Always check how the grid collapses on mobile."
+    ]
+  }
+}
