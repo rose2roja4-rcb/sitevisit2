@@ -112,10 +112,10 @@ class MANIFESTAPITester:
     async def cleanup_test_user(self):
         """Clean up test user from database"""
         try:
-            if self.db and self.user_data:
+            if self.db is not None and self.user_data:
                 await self.db.users.delete_one({"id": self.user_data["id"]})
                 print("ℹ️  Cleaned up test user")
-            if self.db_client:
+            if self.db_client is not None:
                 self.db_client.close()
         except Exception as e:
             print(f"⚠️  Failed to cleanup test user: {e}")
