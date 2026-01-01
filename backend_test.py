@@ -316,13 +316,14 @@ class MANIFESTAPITester:
         """Test AI-related endpoints"""
         print("\n🔍 Testing AI Endpoints...")
         
-        # Test AI team analysis
+        # Test AI team analysis with proper data
         analysis_request = {
             "start_date": "2025-01-01",
             "end_date": "2025-01-31",
-            "scope": "company"
+            "scope": "company",
+            "scope_id": None
         }
-        self.run_test("AI team analysis endpoint", "POST", "ai/analyze-team", 401, data=analysis_request)
+        self.run_test("AI team analysis", "POST", "ai/analyze-team", 200, data=analysis_request)
 
     async def run_all_tests(self):
         """Run all API tests"""
