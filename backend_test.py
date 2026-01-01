@@ -1,7 +1,9 @@
 import requests
 import sys
 import json
-from datetime import datetime
+import jwt
+import uuid
+from datetime import datetime, timezone, timedelta
 
 class MANIFESTAPITester:
     def __init__(self, base_url="https://siteinspect-app.preview.emergentagent.com"):
