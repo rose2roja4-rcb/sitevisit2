@@ -212,12 +212,12 @@ class MANIFESTAPITester:
         # Test get federations
         self.run_test("Get federations", "GET", "federations", 200)
         
-        # Test create federation
+        # Test create federation (should work with System Admin role)
         test_federation = {
             "name": "Test Federation",
             "description": "Test federation for API testing"
         }
-        self.run_test("Create federation endpoint", "POST", "federations", 401, data=test_federation)
+        self.run_test("Create federation", "POST", "federations", 200, data=test_federation)
 
     def test_rbo_management(self):
         """Test RBO management endpoints"""
