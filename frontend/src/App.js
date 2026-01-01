@@ -1,7 +1,11 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { GoogleOAuthProvider } from "@react-oauth/google";
+/**
+ * App.js - Main application with Emergent OAuth routing
+ * REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
+ */
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "./components/ui/sonner";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import AuthCallback from "./components/AuthCallback";
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
 import AdvanceRequestsPage from "./pages/AdvanceRequestsPage";
@@ -13,15 +17,20 @@ import AIAnalysisPage from "./pages/AIAnalysisPage";
 import Layout from "./components/Layout";
 import "./App.css";
 
-const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID;
-
+// Protected route wrapper
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
+  const location = useLocation();
+  
+  // If user data was passed from AuthCallback, use it immediately
+  if (location.state?.user) {
+    return <Layout>{children}</Layout>;
+  }
   
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-900"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
       </div>
     );
   }
@@ -33,13 +42,14 @@ const ProtectedRoute = ({ children }) => {
   return <Layout>{children}</Layout>;
 };
 
+// Public route wrapper - redirects to dashboard if authenticated
 const PublicRoute = ({ children }) => {
   const { user, loading } = useAuth();
   
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-900"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500"></div>
       </div>
     );
   }
@@ -51,26 +61,39 @@ const PublicRoute = ({ children }) => {
   return children;
 };
 
+// Router component that handles session_id detection
+function AppRouter() {
+  const location = useLocation();
+  
+  // Check URL fragment for session_id SYNCHRONOUSLY during render
+  // This prevents race conditions - process new session_id FIRST before checking existing session
+  if (location.hash?.includes('session_id=')) {
+    return <AuthCallback />;
+  }
+  
+  return (
+    <Routes>
+      <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
+      <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+      <Route path="/advance-requests" element={<ProtectedRoute><AdvanceRequestsPage /></ProtectedRoute>} />
+      <Route path="/final-claims" element={<ProtectedRoute><FinalClaimsPage /></ProtectedRoute>} />
+      <Route path="/users" element={<ProtectedRoute><UsersPage /></ProtectedRoute>} />
+      <Route path="/federations" element={<ProtectedRoute><FederationsPage /></ProtectedRoute>} />
+      <Route path="/project-sites" element={<ProtectedRoute><ProjectSitesPage /></ProtectedRoute>} />
+      <Route path="/ai-analysis" element={<ProtectedRoute><AIAnalysisPage /></ProtectedRoute>} />
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
+  );
+}
+
 function App() {
   return (
-    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-      <AuthProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
-            <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
-            <Route path="/advance-requests" element={<ProtectedRoute><AdvanceRequestsPage /></ProtectedRoute>} />
-            <Route path="/final-claims" element={<ProtectedRoute><FinalClaimsPage /></ProtectedRoute>} />
-            <Route path="/users" element={<ProtectedRoute><UsersPage /></ProtectedRoute>} />
-            <Route path="/federations" element={<ProtectedRoute><FederationsPage /></ProtectedRoute>} />
-            <Route path="/project-sites" element={<ProtectedRoute><ProjectSitesPage /></ProtectedRoute>} />
-            <Route path="/ai-analysis" element={<ProtectedRoute><AIAnalysisPage /></ProtectedRoute>} />
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          </Routes>
-        </BrowserRouter>
-        <Toaster position="top-right" richColors />
-      </AuthProvider>
-    </GoogleOAuthProvider>
+    <AuthProvider>
+      <BrowserRouter>
+        <AppRouter />
+      </BrowserRouter>
+      <Toaster position="top-right" richColors />
+    </AuthProvider>
   );
 }
 

@@ -1,3 +1,7 @@
+/**
+ * AuthContext - Manages authentication state with Emergent OAuth
+ * REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
+ */
 import { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 
@@ -16,59 +20,61 @@ export const useAuth = () => {
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('manifest_token'));
   const [loading, setLoading] = useState(true);
 
+  // Check existing session on mount
   useEffect(() => {
-    const initAuth = async () => {
-      if (token) {
-        try {
-          const response = await axios.get(`${API}/auth/me`, {
-            headers: { Authorization: `Bearer ${token}` }
-          });
-          setUser(response.data);
-        } catch (error) {
-          console.error('Auth init error:', error);
-          localStorage.removeItem('manifest_token');
-          setToken(null);
-        }
+    const checkAuth = async () => {
+      try {
+        const response = await axios.get(`${API}/auth/me`, {
+          withCredentials: true
+        });
+        setUser(response.data);
+      } catch (error) {
+        // Not authenticated - that's okay
+        console.log('Not authenticated');
+        setUser(null);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
-    initAuth();
-  }, [token]);
 
-  const login = async (credential) => {
+    checkAuth();
+  }, []);
+
+  // Initiate Google login via Emergent OAuth
+  const loginWithGoogle = () => {
+    // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
+    const redirectUrl = window.location.origin + '/dashboard';
+    window.location.href = `https://auth.emergentagent.com/?redirect=${encodeURIComponent(redirectUrl)}`;
+  };
+
+  // Set user after successful OAuth callback
+  const setAuthUser = (userData) => {
+    setUser(userData);
+  };
+
+  // Logout
+  const logout = async () => {
     try {
-      const response = await axios.post(`${API}/auth/google`, { credential });
-      const { access_token, user: userData } = response.data;
-      localStorage.setItem('manifest_token', access_token);
-      setToken(access_token);
-      setUser(userData);
-      return { success: true };
+      await axios.post(`${API}/auth/logout`, {}, {
+        withCredentials: true
+      });
     } catch (error) {
-      console.error('Login error:', error);
-      return { success: false, error: error.response?.data?.detail || 'Login failed' };
+      console.error('Logout error:', error);
+    } finally {
+      setUser(null);
     }
   };
 
-  const logout = () => {
-    localStorage.removeItem('manifest_token');
-    setToken(null);
-    setUser(null);
-  };
-
-  const getAuthHeaders = () => ({
-    Authorization: `Bearer ${token}`
-  });
-
+  // Role checks
   const value = {
     user,
-    token,
     loading,
-    login,
+    loginWithGoogle,
+    setAuthUser,
     logout,
-    getAuthHeaders,
+    isAuthenticated: !!user,
     isAdmin: user?.role === 'System Admin',
     isLeadership: ['CEO', 'Marketing Head', 'Federation President'].includes(user?.role),
     isFinance: ['Finance & Accounts Head', 'Finance & Accounts Executive'].includes(user?.role),
