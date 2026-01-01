@@ -3,11 +3,12 @@ import axios from 'axios';
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const getHeaders = () => {
-  const token = localStorage.getItem('manifest_token');
+const getConfig = () => {
   return {
-    Authorization: `Bearer ${token}`,
-    'Content-Type': 'application/json'
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    withCredentials: true  // Use cookies for authentication
   };
 };
 
