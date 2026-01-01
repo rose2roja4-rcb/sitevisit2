@@ -1,0 +1,136 @@
+<analysis>**original_problem_statement:**
+The user wants to build a production-ready AI-powered SITE VISIT Management Web Application called MANIFEST for a real-estate marketing company.
+
+PRODUCT REQUIREMENTS:
+- The application should manage site visit advance requests and final claims, as detailed in the provided Annexure A and Annexure B documents.
+- It requires multiple user roles (13 were identified) with role-based access control (RBAC).
+- It needs an admin panel for managing master data like Users, Federations, RBOs, RBUs, and Project Sites.
+- AI-powered features for document extraction from claim forms and team performance analysis.
+- User authentication will be handled via Google Social Login.
+- Document/photo uploads should be stored locally on the server.
+- The UI should be professional and follow the specified design guidelines.
+
+**User's preferred language**: English
+
+**what currently exists?**
+A full-stack application scaffold has been created.
+- **Backend:** A single monolithic  file containing all Pydantic models, FastAPI routes, and placeholder logic for all features, including authentication, CRUD for all models, and claim workflows. It connects to MongoDB.
+- **Frontend:** A React application with placeholder pages for Login, Dashboard, Advance Requests, Final Claims, User Management, and other admin sections. Routing is set up. A basic layout component exists. TailwindCSS is configured with project-specific themes and fonts.
+- **Integrations:** Playbooks for Emergent-managed Google Auth and GPT-5.2 have been fetched but not yet implemented.
+
+**Last working item**:
+- **Last item agent was working:** The agent completed the initial scaffolding of the entire application, including creating all backend and frontend files, configuring the environment, and restarting the services. It then performed a basic API health check and ran the testing agent.
+- **Status:** COMPLETED (for the initial scaffolding phase). The testing agent reported all tests passed, and a screenshot confirmed the login page UI rendered correctly.
+- **Agent Testing Done:** Y
+- **Which testing method agent to use?** N/A (Last task is complete). For subsequent tasks, use the testing agent for new features and /screenshots for minor fixes.
+- **User Testing Done:** N
+
+**All Pending/In progress Issue list**:
+There are no pending bugs from the previous session. The main issue is the significant technical debt from creating a monolithic backend.
+
+**In progress Task List**:
+There are no tasks currently in progress. The initial scaffolding phase was completed.
+
+**Upcoming and Future Tasks**
+
+**Upcoming Tasks:**
+- **(P0) Refactor Backend:** The highest priority is to break down the monolithic  into a proper FastAPI project structure. This involves creating separate directories/files for models (), API routes (), business logic/services (), and configuration ().
+- **(P0) Implement Google Authentication:** Integrate the Emergent-managed Google Auth flow on both the frontend () and backend ( endpoints) as per the playbook.
+- **(P1) Implement Advance Request Workflow:**
+    - **Frontend:** Build the complete form in  based on Annexure A.
+    - **Backend:** Flesh out the logic for the advance request API endpoints (create, submit, approve/reject, payment).
+- **(P1) Implement Final Claim Workflow:**
+    - **Frontend:** Build the multi-part form in  based on Annexure B.
+    - **Backend:** Implement the logic for the final claim API endpoints (create, submit, verify, approve/reject, payment).
+
+**Future Tasks:**
+- **Implement AI Document Extraction:** Integrate GPT-5.2 to parse uploaded claim forms and auto-fill data.
+- **Build Dashboard:** Populate  with role-specific KPIs, charts, and quick actions.
+- **Build Admin Modules:** Implement full CRUD functionality in the , , and .
+- **Build AI Analysis Page:** Create the UI and backend logic for the team performance analysis feature.
+- **Build Reports Module:** Add a new section for generating and exporting various reports.
+
+**Completed work in this session**
+- **Initial Project Scaffolding:**
+  - Fetched integration playbooks for Google Auth and GPT-5.2.
+  - Generated and applied design guidelines (colors, fonts).
+  - Installed all backend and frontend dependencies.
+  - Created a monolithic  with placeholder models and APIs for all features.
+  - Created the frontend structure with placeholder pages and routing (, ).
+  - Configured  with the application's theme.
+  - Verified services started correctly and ran the testing agent, which passed.
+  - Created  with project details.
+
+**Earlier issues found/mentioned but not fixed**
+None.
+
+**Known issue recurrence from previous fork**
+N/A
+
+**Code Architecture**
+
+
+**Key Technical Concepts**
+- **Frontend:** React, React Router, TailwindCSS, Shadcn/UI
+- **Backend:** FastAPI, Pydantic, Motor (async MongoDB driver)
+- **Database:** MongoDB
+- **Authentication:** Emergent-managed Google Social Login (planned)
+- **AI:** GPT-5.2 for document extraction (planned)
+- **Environment:** Docker, Supervisor
+
+**key DB schema**
+The schemas are defined as Pydantic models in : , , , , , , , , , , , .
+
+**changes in tech stack**
+None.
+
+**All files of reference**
+- : Created. Contains the entire backend logic and needs urgent refactoring.
+- : Overwritten. Contains the React Router setup.
+- : All page components were created as placeholders.
+- : Updated to include custom fonts (, ) and colors.
+- : Created. Contains the design system for the frontend.
+- : Created. The single source of truth for project requirements and status.
+
+**Areas that need refactoring**:
+- ****: This is a critical technical debt. The single file contains all models, routes, and business logic, making it unmaintainable. It MUST be broken down into a standard project structure with separate files/folders for routes, models, and services.
+
+**key api endpoints**
+- , : For Google OAuth.
+- CRUD endpoints for master data (e.g., , ).
+- Workflow endpoints for claims (e.g., , ).
+- : For file uploads.
+
+**Critical Info for New Agent**
+1.  **Refactor First:** Your immediate and highest-priority task is to refactor the monolithic . Do not build new features on top of it. Create a modular structure (, , ) before proceeding.
+2.  **Placeholder Code:** The current codebase is a scaffold. All frontend pages and backend endpoints have placeholder logic. You will need to implement the actual functionality.
+3.  **Authentication:** The next major functional task after refactoring is to implement the Google authentication flow using the fetched playbook.
+
+**documents and test reports created in this job**
+- 
+- 
+- 
+
+**Last 10 User Messages and any pending HUMAN messages**
+1.  - User instruction to continue work.
+2.  - User's choices for the initial setup questions.
+
+**Project Health Check:**
+- **Broken:** None.
+- **Mocked:** The entire application logic is mocked. The UI pages are placeholders, and backend APIs return stubbed responses. The core functionality is not implemented.
+
+**3rd Party Integrations**
+- **Emergent-managed Google Auth:** Playbook received. Awaits implementation. Uses Emergent LLM Key infrastructure.
+- **OpenAI GPT-5.2:** Playbook received. Awaits implementation. Uses Emergent LLM Key.
+
+**Testing status**
+- **Testing agent used after significant changes:** YES
+- **Troubleshoot agent used after agent stuck in loop:** NO
+- **Test files created:** None.
+- **Known regressions:** None.
+
+**Credentials to test flow:**
+None required at this stage. Google OAuth flow will need to be handled during implementation and testing.
+
+**What agent forgot to execute**
+The agent did not forget any steps but made a strategic choice to create a monolithic backend file () for speed. This was effective for the initial scaffold but created immediate, high-priority technical debt that must be addressed by the next agent.</analysis>
