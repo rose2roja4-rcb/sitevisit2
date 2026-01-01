@@ -378,8 +378,8 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Login Page with Google OAuth"
-    - "Dashboard Page"
+    - "Photo Upload"
+    - "AI Document Extraction"
   stuck_tasks: 
     - "AI Team Analysis"
   test_all: false
