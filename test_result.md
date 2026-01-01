@@ -256,14 +256,17 @@ frontend:
   - task: "Login Page with Google OAuth"
     implemented: true
     working: true
-    file: "pages/LoginPage.js"
+    file: "pages/LoginPage.js, components/AuthCallback.js, context/AuthContext.js, App.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: false
+    needs_retesting: true
     status_history:
       - working: true
         agent: "main"
         comment: "Login page renders correctly with Google OAuth button, MANIFEST branding, feature cards. Screenshot verified."
+      - working: true
+        agent: "main"
+        comment: "Migrated to Emergent-managed Google OAuth. LoginPage now uses custom Google button that redirects to auth.emergentagent.com. Created AuthCallback component to process session_id from URL fragment. Updated App.js to detect session_id synchronously and route to AuthCallback. Updated AuthContext to use cookie-based sessions. Screenshot verified - login page renders correctly."
 
   - task: "Dashboard Page"
     implemented: true
