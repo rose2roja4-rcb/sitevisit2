@@ -82,12 +82,41 @@ class MANIFESTAPITester:
         # Test health endpoint
         self.run_test("Health check", "GET", "health", 200)
 
+    def create_test_jwt_token(self):
+        """Create a valid JWT token for testing"""
+        # JWT configuration from backend
+        JWT_SECRET = "manifest-site-visit-secret-key-2025"
+        JWT_ALGORITHM = "HS256"
+        
+        # Create test user data
+        self.user_data = {
+            "id": f"test_user_{uuid.uuid4().hex[:8]}",
+            "email": "test@bbestrealty.com",
+            "name": "Test User",
+            "role": "System Admin",
+            "federation_id": None,
+            "rbo_id": None,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }
+        
+        # Create JWT payload
+        payload = {
+            "sub": self.user_data["id"],
+            "email": self.user_data["email"],
+            "role": self.user_data["role"],
+            "exp": datetime.now(timezone.utc) + timedelta(hours=24)
+        }
+        
+        # Generate token
+        self.token = jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+        return self.token
+
     def test_google_auth_mock(self):
         """Mock Google auth test - create a test user directly"""
         print("\n🔍 Testing Authentication...")
         
-        # Since we can't do real Google OAuth in automated tests,
-        # we'll test if the auth endpoint exists and responds properly to invalid tokens
+        # Test if the auth endpoint exists and responds properly to invalid tokens
         success, response = self.run_test(
             "Google auth endpoint (invalid token)", 
             "POST", 
@@ -96,16 +125,12 @@ class MANIFESTAPITester:
             data={"credential": "invalid_token"}
         )
         
-        # For testing purposes, we'll create a mock user session
-        # In a real scenario, this would be done through proper OAuth flow
-        print("ℹ️  Note: Using mock authentication for testing")
-        self.token = "mock_token_for_testing"
-        self.user_data = {
-            "id": "test_user_123",
-            "email": "test@bbestrealty.com",
-            "name": "Test User",
-            "role": "System Admin"
-        }
+        # Create a valid JWT token for testing protected endpoints
+        print("ℹ️  Creating valid JWT token for testing protected endpoints...")
+        self.create_test_jwt_token()
+        
+        # First, we need to insert the test user into the database for JWT validation to work
+        # We'll test this by trying to access a protected endpoint
         return True
 
     def test_dashboard_endpoints(self):
