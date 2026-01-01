@@ -408,7 +408,7 @@ class MANIFESTAPITester:
             self.test_project_sites()
             self.test_advance_requests()
             self.test_final_claims()
-            self.test_ai_endpoints()
+            await self.test_ai_endpoints()
             
         finally:
             # Clean up test user
