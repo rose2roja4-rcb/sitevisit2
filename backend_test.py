@@ -93,18 +93,22 @@ class MANIFESTAPITester:
             self.db_client = AsyncIOMotorClient("mongodb://localhost:27017")
             self.db = self.db_client["test_database"]
             
-            # Check if test user already exists
-            existing_user = await self.db.users.find_one({"email": self.user_data["email"]})
-            if existing_user:
-                # Update the user_data with existing user's ID
-                self.user_data["id"] = existing_user["id"]
-                print("ℹ️  Using existing test user")
-            else:
-                # Insert test user
-                await self.db.users.insert_one(self.user_data)
-                print("ℹ️  Created test user in database")
+            # Delete any existing test user first
+            await self.db.users.delete_one({"email": self.user_data["email"]})
             
-            return True
+            # Insert test user
+            await self.db.users.insert_one(self.user_data)
+            print("ℹ️  Created test user in database")
+            
+            # Verify user was created
+            created_user = await self.db.users.find_one({"id": self.user_data["id"]})
+            if created_user:
+                print(f"ℹ️  Verified test user exists with ID: {self.user_data['id']}")
+                return True
+            else:
+                print("❌ Failed to verify test user creation")
+                return False
+            
         except Exception as e:
             print(f"❌ Failed to setup test user: {e}")
             return False
