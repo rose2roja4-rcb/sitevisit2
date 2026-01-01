@@ -122,11 +122,11 @@ backend:
 
   - task: "Google OAuth Authentication"
     implemented: true
-    working: true
+    working: "NA"
     file: "routers/auth.py, services/auth_service.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: false
+    needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
@@ -134,6 +134,9 @@ backend:
       - working: true
         agent: "testing"
         comment: "✅ Authentication system working correctly. Google OAuth endpoint properly rejects invalid tokens (401). JWT token creation and validation working. /api/auth/me endpoint correctly validates tokens and returns user data."
+      - working: "NA"
+        agent: "main"
+        comment: "Migrated from @react-oauth/google to Emergent-managed Google OAuth. New flow: /api/auth/session exchanges session_id for user data, creates session in DB, sets httpOnly cookie. /api/auth/me validates session from cookie or Authorization header. /api/auth/logout clears session. Frontend updated with AuthCallback component to process session_id from URL fragment. Login page now uses native Google button that redirects to auth.emergentagent.com."
 
   - task: "User Management CRUD"
     implemented: true
