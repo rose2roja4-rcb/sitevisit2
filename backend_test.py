@@ -132,8 +132,9 @@ class MANIFESTAPITester:
             "email": "test@bbestrealty.com",
             "name": "Test User",
             "role": "System Admin",
-            "federation_id": None,
-            "rbo_id": None,
+            "federation_id": "test_federation_id",
+            "rbo_id": "test_rbo_id",
+            "rbu_id": "test_rbu_id",
             "created_at": datetime.now(timezone.utc).isoformat(),
             "updated_at": datetime.now(timezone.utc).isoformat()
         }
