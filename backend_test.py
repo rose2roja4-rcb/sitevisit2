@@ -366,10 +366,10 @@ class MANIFESTAPITester:
             "success_rate": success_rate
         }
 
-def main():
+async def main():
     """Main test execution"""
     tester = MANIFESTAPITester()
-    results = tester.run_all_tests()
+    results = await tester.run_all_tests()
     
     # Return appropriate exit code
     if results["success_rate"] >= 70:  # Consider 70% success as acceptable for initial testing
@@ -380,4 +380,4 @@ def main():
         return 1
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(asyncio.run(main()))
