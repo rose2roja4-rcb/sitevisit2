@@ -197,13 +197,13 @@ class MANIFESTAPITester:
         # Test get users
         self.run_test("Get users", "GET", "users", 200)
         
-        # Test create user (will likely fail due to auth, but endpoint should exist)
+        # Test create user (should work with System Admin role)
         test_user = {
             "email": "newuser@test.com",
             "name": "New Test User",
             "role": "Wealth Advisor"
         }
-        self.run_test("Create user endpoint", "POST", "users", 401, data=test_user)
+        self.run_test("Create user", "POST", "users", 200, data=test_user)
 
     def test_federation_management(self):
         """Test federation management endpoints"""
