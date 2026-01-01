@@ -204,7 +204,7 @@ class MANIFESTAPITester:
         
         # Test create user (should work with System Admin role)
         test_user = {
-            "email": "newuser@test.com",
+            "email": f"newuser_{uuid.uuid4().hex[:8]}@test.com",  # Use unique email
             "name": "New Test User",
             "role": "Wealth Advisor"
         }
