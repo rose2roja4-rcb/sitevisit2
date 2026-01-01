@@ -66,10 +66,7 @@ async def health_check():
         "timestamp": datetime.now(timezone.utc).isoformat()
     }
 
-@api_router.get("/auth/me")
-async def get_me(current_user: dict = Depends(get_current_user)):
-    """Get current authenticated user"""
-    return current_user
+# Note: /auth/me is now handled by auth_router
 
 # ==================== INCLUDE ROUTERS ====================
 
