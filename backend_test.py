@@ -319,27 +319,32 @@ class MANIFESTAPITester:
         }
         self.run_test("AI team analysis endpoint", "POST", "ai/analyze-team", 401, data=analysis_request)
 
-    def run_all_tests(self):
+    async def run_all_tests(self):
         """Run all API tests"""
         print("🚀 Starting MANIFEST API Testing...")
         print(f"📍 Testing against: {self.base_url}")
         
-        # Test basic endpoints first
-        self.test_basic_endpoints()
-        
-        # Test authentication
-        self.test_google_auth_mock()
-        
-        # Test all other endpoints
-        self.test_dashboard_endpoints()
-        self.test_user_management()
-        self.test_federation_management()
-        self.test_rbo_management()
-        self.test_rbu_management()
-        self.test_project_sites()
-        self.test_advance_requests()
-        self.test_final_claims()
-        self.test_ai_endpoints()
+        try:
+            # Test basic endpoints first
+            self.test_basic_endpoints()
+            
+            # Test authentication
+            await self.test_google_auth_mock()
+            
+            # Test all other endpoints
+            self.test_dashboard_endpoints()
+            self.test_user_management()
+            self.test_federation_management()
+            self.test_rbo_management()
+            self.test_rbu_management()
+            self.test_project_sites()
+            self.test_advance_requests()
+            self.test_final_claims()
+            self.test_ai_endpoints()
+            
+        finally:
+            # Clean up test user
+            await self.cleanup_test_user()
         
         # Print summary
         print(f"\n📊 Test Summary:")
