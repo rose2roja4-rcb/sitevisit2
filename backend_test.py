@@ -3,7 +3,9 @@ import sys
 import json
 import jwt
 import uuid
+import asyncio
 from datetime import datetime, timezone, timedelta
+from motor.motor_asyncio import AsyncIOMotorClient
 
 class MANIFESTAPITester:
     def __init__(self, base_url="https://siteinspect-app.preview.emergentagent.com"):
