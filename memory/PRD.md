@@ -37,14 +37,42 @@ Build a production-ready AI-powered Site Visit Management Web Application called
 ### What's Been Implemented ✅
 **Date: January 2025**
 
-**Backend (server.py)**:
+**Backend (Modular Structure - Refactored)**:
+```
+/app/backend/
+├── server.py          # Main entry point (clean, 100 lines)
+├── config.py          # Environment configuration
+├── database.py        # MongoDB connection
+├── models/            # Pydantic models by domain
+│   ├── enums.py       # UserRole, AdvanceStatus, ClaimStatus
+│   ├── user.py        # User, GoogleAuthRequest, TokenResponse
+│   ├── organization.py # Federation, RBO, RBU, ProjectSite
+│   ├── advance_request.py
+│   ├── final_claim.py
+│   └── ai_analysis.py
+├── routers/           # API route handlers
+│   ├── auth.py        # Google OAuth
+│   ├── users.py       # User CRUD
+│   ├── organizations.py # Federation/RBO/RBU/ProjectSite
+│   ├── advance_requests.py # Workflow endpoints
+│   ├── final_claims.py # Workflow endpoints
+│   ├── photos.py      # Photo upload
+│   ├── ai.py          # AI features
+│   └── dashboard.py   # Stats & charts
+├── services/          # Business logic
+│   ├── auth_service.py # JWT handling
+│   └── ai_service.py  # LLM integrations
+└── utils/             # Helpers
+    └── helpers.py     # Reference number generation
+```
+
 - ✅ Google OAuth authentication with JWT tokens
 - ✅ 13 user roles with RBAC middleware
 - ✅ Federation/RBO/RBU/ProjectSite CRUD APIs
 - ✅ Advance Request workflow APIs (create, submit, approve, reject, pay)
 - ✅ Final Claim workflow APIs (create, submit, verify, approve, reject, pay)
 - ✅ Photo upload with local storage
-- ✅ AI document extraction endpoint (Gemini)
+- ✅ AI document extraction endpoint (Gemini 2.5 Flash)
 - ✅ AI team analysis endpoint (GPT-5.2)
 - ✅ Dashboard stats and chart data APIs
 
