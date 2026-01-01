@@ -101,3 +101,244 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Build a production-ready AI-powered Site Visit Management Web Application called MANIFEST for BBEST REALTY with 13 user roles, advance request and final claim workflows, AI document extraction (Gemini), AI team analysis (GPT-5.2), and Google OAuth authentication."
+
+backend:
+  - task: "Backend Refactoring - Modular Structure"
+    implemented: true
+    working: "NA"
+    file: "server.py, config.py, database.py, models/, routers/, services/, utils/"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Refactored monolithic server.py (1279 lines) into modular structure: config.py (env vars), database.py (MongoDB), models/ (Pydantic models by domain), routers/ (API routes by feature), services/ (auth, AI), utils/ (helpers). Backend starts successfully and responds to health check."
+
+  - task: "Google OAuth Authentication"
+    implemented: true
+    working: "NA"
+    file: "routers/auth.py, services/auth_service.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Google OAuth endpoint at /api/auth/google, JWT token creation, /api/auth/me for current user. Needs testing with actual Google OAuth flow via frontend."
+
+  - task: "User Management CRUD"
+    implemented: true
+    working: "NA"
+    file: "routers/users.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "GET /api/users, POST /api/users, PUT /api/users/{id} with role-based access control. Only System Admin can create/update users."
+
+  - task: "Organization Management (Federations, RBOs, RBUs, Project Sites)"
+    implemented: true
+    working: "NA"
+    file: "routers/organizations.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "CRUD endpoints for federations, rbos, rbus, project-sites. All creation/updates restricted to System Admin role."
+
+  - task: "Advance Request Workflow"
+    implemented: true
+    working: "NA"
+    file: "routers/advance_requests.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Full workflow: GET (list), POST (create), PUT (update), /submit, /approve, /pay endpoints. Role-based filtering and authorization. Auto-calculates 75% advance from total budget."
+
+  - task: "Final Claim Workflow"
+    implemented: true
+    working: "NA"
+    file: "routers/final_claims.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Full workflow: GET, POST, /submit, /verify, /approve, /pay endpoints. Links to advance requests for net claim calculation. Multi-level approval (verify then approve)."
+
+  - task: "Photo Upload"
+    implemented: true
+    working: "NA"
+    file: "routers/photos.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "POST /api/photos/upload and GET /api/photos/{claim_id}. Uploads saved to /app/backend/uploads/. Project Site Manager role required."
+
+  - task: "AI Document Extraction"
+    implemented: true
+    working: "NA"
+    file: "routers/ai.py, services/ai_service.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "POST /api/ai/extract-document uses Gemini 2.5 Flash via emergentintegrations. Extracts form data from uploaded images/PDFs."
+
+  - task: "AI Team Analysis"
+    implemented: true
+    working: "NA"
+    file: "routers/ai.py, services/ai_service.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "POST /api/ai/analyze-team uses GPT-5.2 via emergentintegrations. Analyzes team performance, identifies inactive users, provides suggestions."
+
+  - task: "Dashboard Statistics"
+    implemented: true
+    working: "NA"
+    file: "routers/dashboard.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "GET /api/dashboard/stats and /api/dashboard/chart-data. Role-based filtering of stats. Chart data currently returns sample data."
+
+frontend:
+  - task: "Login Page with Google OAuth"
+    implemented: true
+    working: true
+    file: "pages/LoginPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Login page renders correctly with Google OAuth button, MANIFEST branding, feature cards. Screenshot verified."
+
+  - task: "Dashboard Page"
+    implemented: true
+    working: "NA"
+    file: "pages/DashboardPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "KPI cards, charts (recharts), top performers, quick status. Needs testing with authenticated user."
+
+  - task: "Advance Requests Page"
+    implemented: true
+    working: "NA"
+    file: "pages/AdvanceRequestsPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Full CRUD form, table view, tabs (All, My Requests, Pending Approval), approval/payment dialogs. Needs testing."
+
+  - task: "Final Claims Page"
+    implemented: true
+    working: "NA"
+    file: "pages/FinalClaimsPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Multi-part claim form with travel persons, travel legs, expenses. Verification and approval dialogs. Needs testing."
+
+  - task: "Users Management Page"
+    implemented: true
+    working: "NA"
+    file: "pages/UsersPage.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "User CRUD with role selection, federation/RBO assignment. Needs testing."
+
+  - task: "Federations Page"
+    implemented: true
+    working: "NA"
+    file: "pages/FederationsPage.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Tabs for Federations, RBOs, RBUs with card view and create forms. Needs testing."
+
+  - task: "Project Sites Page"
+    implemented: true
+    working: "NA"
+    file: "pages/ProjectSitesPage.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Grid of project site cards with create form. Needs testing."
+
+  - task: "AI Analysis Page"
+    implemented: true
+    working: "NA"
+    file: "pages/AIAnalysisPage.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Date range selection, scope dropdown, analyze button. Displays AI-generated insights. Needs testing."
+
+metadata:
+  created_by: "main_agent"
+  version: "2.0"
+  test_sequence: 1
+  run_ui: true
+
+test_plan:
+  current_focus:
+    - "Backend Refactoring - Modular Structure"
+    - "Google OAuth Authentication"
+    - "Advance Request Workflow"
+    - "Final Claim Workflow"
+    - "Dashboard Statistics"
+  stuck_tasks: []
+  test_all: true
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: "Completed major backend refactoring. The monolithic server.py has been split into modular structure: config.py, database.py, models/ (5 model files), routers/ (8 router files), services/ (auth_service.py, ai_service.py), utils/ (helpers.py). The backend successfully starts and API root/health endpoints work. Please test all backend APIs comprehensively and verify the frontend still connects properly. Use Google OAuth flow to test authenticated endpoints. Test file: /app/backend/tests/test_api.py"
