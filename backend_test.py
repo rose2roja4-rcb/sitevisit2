@@ -291,7 +291,7 @@ class MANIFESTAPITester:
         # Test get final claims
         self.run_test("Get final claims", "GET", "final-claims", 200)
         
-        # Test create final claim with proper data
+        # Test create final claim with proper data structure
         test_claim = {
             "no_of_people_travelled": 2,
             "actual_travel_time": 7.5,
@@ -307,10 +307,24 @@ class MANIFESTAPITester:
                 {"name": "John Doe", "category": "Wealth Advisor", "aadhar_no": "123456789012"}
             ],
             "project_visits": [
-                {"site_name": "Mumbai Site", "visit_date": "2025-01-15", "purpose": "Client meeting"}
+                {
+                    "project_site_id": "site_123",
+                    "project_site_name": "Mumbai Site",
+                    "arrival_time": "2025-01-15T10:00:00",
+                    "booking_details": "Meeting room booked",
+                    "buyer_name": "Client Name",
+                    "plot_no": "A-101"
+                }
             ],
             "travel_legs": [
-                {"from_location": "Mumbai", "to_location": "Pune", "distance": 150.0, "mode": "Car"}
+                {
+                    "start_place": "Mumbai",
+                    "start_time": "2025-01-15T08:00:00",
+                    "end_time": "2025-01-15T10:00:00",
+                    "next_place": "Pune",
+                    "reason": "Client meeting",
+                    "distance_km": 150.0
+                }
             ],
             "remarks": "Test final claim for API testing"
         }
