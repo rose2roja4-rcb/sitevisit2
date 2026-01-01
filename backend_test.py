@@ -135,7 +135,7 @@ class MANIFESTAPITester:
             "id": f"test_user_{uuid.uuid4().hex[:8]}",
             "email": "test@bbestrealty.com",
             "name": "Test User",
-            "role": "CEO",  # Use CEO role for AI analysis access
+            "role": "System Admin",  # Use System Admin for create operations
             "federation_id": "test_federation_id",
             "rbo_id": "test_rbo_id",
             "rbu_id": "test_rbu_id",
