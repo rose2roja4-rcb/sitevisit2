@@ -140,6 +140,9 @@ backend:
       - working: true
         agent: "testing"
         comment: "✅ Emergent-managed Google OAuth authentication fully working. Comprehensive testing completed: 1) Created test user/session in MongoDB following auth_testing.md playbook 2) POST /api/auth/session endpoint exists and properly rejects invalid session_ids 3) GET /api/auth/me successfully validates session tokens from Authorization header, returns correct user data with all required fields (user_id, email, name, role) 4) Authentication properly returns 401 for missing/invalid tokens 5) POST /api/auth/logout successfully clears sessions 6) Role-based authorization working correctly (Wealth Advisor vs System Admin access) 7) Protected endpoints properly authenticate with session tokens. All 6 authentication tests passed (100% success rate). Session-based auth flow is production-ready."
+      - working: true
+        agent: "testing"
+        comment: "✅ Emergent-managed Google OAuth fully working (100% success rate). All endpoints: /api/auth/session, /api/auth/me, /api/auth/logout working correctly. Session-based authentication with MongoDB storage working perfectly. Role-based authorization enforced."
 
   - task: "User Management CRUD"
     implemented: true
