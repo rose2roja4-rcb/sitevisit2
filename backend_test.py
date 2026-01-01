@@ -8,7 +8,7 @@ from datetime import datetime, timezone, timedelta
 from motor.motor_asyncio import AsyncIOMotorClient
 
 class MANIFESTAPITester:
-    def __init__(self, base_url="https://siteinspect-app.preview.emergentagent.com"):
+    def __init__(self, base_url="https://property-manifest.preview.emergentagent.com"):
         self.base_url = base_url
         self.api_url = f"{base_url}/api"
         self.token = None
