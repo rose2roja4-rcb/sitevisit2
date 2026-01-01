@@ -86,6 +86,40 @@ class MANIFESTAPITester:
         # Test health endpoint
         self.run_test("Health check", "GET", "health", 200)
 
+    async def setup_test_user(self):
+        """Create a test user in the database for JWT validation"""
+        try:
+            # Connect to MongoDB
+            self.db_client = AsyncIOMotorClient("mongodb://localhost:27017")
+            self.db = self.db_client["test_database"]
+            
+            # Check if test user already exists
+            existing_user = await self.db.users.find_one({"email": self.user_data["email"]})
+            if existing_user:
+                # Update the user_data with existing user's ID
+                self.user_data["id"] = existing_user["id"]
+                print("ℹ️  Using existing test user")
+            else:
+                # Insert test user
+                await self.db.users.insert_one(self.user_data)
+                print("ℹ️  Created test user in database")
+            
+            return True
+        except Exception as e:
+            print(f"❌ Failed to setup test user: {e}")
+            return False
+
+    async def cleanup_test_user(self):
+        """Clean up test user from database"""
+        try:
+            if self.db and self.user_data:
+                await self.db.users.delete_one({"id": self.user_data["id"]})
+                print("ℹ️  Cleaned up test user")
+            if self.db_client:
+                self.db_client.close()
+        except Exception as e:
+            print(f"⚠️  Failed to cleanup test user: {e}")
+
     def create_test_jwt_token(self):
         """Create a valid JWT token for testing"""
         # JWT configuration from backend
@@ -116,7 +150,7 @@ class MANIFESTAPITester:
         self.token = jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
         return self.token
 
-    def test_google_auth_mock(self):
+    async def test_google_auth_mock(self):
         """Mock Google auth test - create a test user directly"""
         print("\n🔍 Testing Authentication...")
         
@@ -133,8 +167,17 @@ class MANIFESTAPITester:
         print("ℹ️  Creating valid JWT token for testing protected endpoints...")
         self.create_test_jwt_token()
         
-        # First, we need to insert the test user into the database for JWT validation to work
-        # We'll test this by trying to access a protected endpoint
+        # Setup test user in database
+        await self.setup_test_user()
+        
+        # Test /auth/me endpoint with valid token
+        success, response = self.run_test(
+            "Get current user with valid token",
+            "GET",
+            "auth/me",
+            200
+        )
+        
         return True
 
     def test_dashboard_endpoints(self):
