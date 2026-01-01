@@ -248,13 +248,13 @@ class MANIFESTAPITester:
         # Test get project sites
         self.run_test("Get project sites", "GET", "project-sites", 200)
         
-        # Test create project site
+        # Test create project site (should work with System Admin role)
         test_site = {
             "name": "Test Project Site",
             "federation_id": "test_fed_id",
             "location": "Test Location"
         }
-        self.run_test("Create project site endpoint", "POST", "project-sites", 401, data=test_site)
+        self.run_test("Create project site", "POST", "project-sites", 200, data=test_site)
 
     def test_advance_requests(self):
         """Test advance request endpoints"""
