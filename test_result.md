@@ -363,7 +363,6 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Google OAuth Authentication"
     - "Login Page with Google OAuth"
     - "Dashboard Page"
   stuck_tasks: 
