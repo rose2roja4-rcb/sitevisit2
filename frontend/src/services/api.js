@@ -48,25 +48,27 @@ export const approveAdvanceRequest = (id, data) => axios.post(`${API}/advance-re
 export const payAdvanceRequest = (id, data) => axios.post(`${API}/advance-requests/${id}/pay`, data, getConfig());
 
 // Final Claims
-export const getFinalClaims = (params) => axios.get(`${API}/final-claims`, { headers: getHeaders(), params });
-export const createFinalClaim = (data) => axios.post(`${API}/final-claims`, data, { headers: getHeaders() });
-export const submitFinalClaim = (id) => axios.post(`${API}/final-claims/${id}/submit`, {}, { headers: getHeaders() });
-export const verifyFinalClaim = (id, data) => axios.post(`${API}/final-claims/${id}/verify`, data, { headers: getHeaders() });
-export const approveFinalClaim = (id, data) => axios.post(`${API}/final-claims/${id}/approve`, data, { headers: getHeaders() });
-export const payFinalClaim = (id, data) => axios.post(`${API}/final-claims/${id}/pay`, data, { headers: getHeaders() });
+export const getFinalClaims = (params) => axios.get(`${API}/final-claims`, { ...getConfig(), params });
+export const createFinalClaim = (data) => axios.post(`${API}/final-claims`, data, getConfig());
+export const submitFinalClaim = (id) => axios.post(`${API}/final-claims/${id}/submit`, {}, getConfig());
+export const verifyFinalClaim = (id, data) => axios.post(`${API}/final-claims/${id}/verify`, data, getConfig());
+export const approveFinalClaim = (id, data) => axios.post(`${API}/final-claims/${id}/approve`, data, getConfig());
+export const payFinalClaim = (id, data) => axios.post(`${API}/final-claims/${id}/pay`, data, getConfig());
 
 // Photos
 export const uploadPhoto = (formData) => axios.post(`${API}/photos/upload`, formData, { 
-  headers: { ...getHeaders(), 'Content-Type': 'multipart/form-data' } 
+  headers: { 'Content-Type': 'multipart/form-data' },
+  withCredentials: true
 });
-export const getClaimPhotos = (claimId) => axios.get(`${API}/photos/${claimId}`, { headers: getHeaders() });
+export const getClaimPhotos = (claimId) => axios.get(`${API}/photos/${claimId}`, getConfig());
 
 // AI
 export const extractDocument = (formData) => axios.post(`${API}/ai/extract-document`, formData, {
-  headers: { ...getHeaders(), 'Content-Type': 'multipart/form-data' }
+  headers: { 'Content-Type': 'multipart/form-data' },
+  withCredentials: true
 });
-export const analyzeTeam = (data) => axios.post(`${API}/ai/analyze-team`, data, { headers: getHeaders() });
+export const analyzeTeam = (data) => axios.post(`${API}/ai/analyze-team`, data, getConfig());
 
 // Dashboard
-export const getDashboardStats = () => axios.get(`${API}/dashboard/stats`, { headers: getHeaders() });
-export const getChartData = (params) => axios.get(`${API}/dashboard/chart-data`, { headers: getHeaders(), params });
+export const getDashboardStats = () => axios.get(`${API}/dashboard/stats`, getConfig());
+export const getChartData = (params) => axios.get(`${API}/dashboard/chart-data`, { ...getConfig(), params });
