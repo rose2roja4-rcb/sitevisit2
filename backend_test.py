@@ -287,26 +287,30 @@ class MANIFESTAPITester:
         # Test get final claims
         self.run_test("Get final claims", "GET", "final-claims", 200)
         
-        # Test create final claim
+        # Test create final claim with proper data
         test_claim = {
             "no_of_people_travelled": 2,
             "actual_travel_time": 7.5,
             "actual_travel_distance": 180.0,
             "vehicle_type": "OWN",
-            "vehicle_number": "KA01AB1234",
+            "vehicle_number": "MH01AB1234",
             "vehicle_make": "Honda City",
             "expense_petrol": 1800,
             "expense_maintenance": 400,
             "expense_hired_vehicle": 0,
             "expense_pocket": 900,
             "travel_persons": [
-                {"name": "Test Person", "category": "Wealth Advisor", "aadhar_no": ""}
+                {"name": "John Doe", "category": "Wealth Advisor", "aadhar_no": "123456789012"}
             ],
-            "project_visits": [],
-            "travel_legs": [],
-            "remarks": "Test final claim"
+            "project_visits": [
+                {"site_name": "Mumbai Site", "visit_date": "2025-01-15", "purpose": "Client meeting"}
+            ],
+            "travel_legs": [
+                {"from_location": "Mumbai", "to_location": "Pune", "distance": 150.0, "mode": "Car"}
+            ],
+            "remarks": "Test final claim for API testing"
         }
-        self.run_test("Create final claim endpoint", "POST", "final-claims", 401, data=test_claim)
+        self.run_test("Create final claim", "POST", "final-claims", 200, data=test_claim)
 
     def test_ai_endpoints(self):
         """Test AI-related endpoints"""
