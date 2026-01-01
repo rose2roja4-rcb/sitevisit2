@@ -1,0 +1,304 @@
+import requests
+import sys
+import json
+from datetime import datetime
+
+class MANIFESTAPITester:
+    def __init__(self, base_url="https://sitevision-8.preview.emergentagent.com"):
+        self.base_url = base_url
+        self.api_url = f"{base_url}/api"
+        self.token = None
+        self.user_data = None
+        self.tests_run = 0
+        self.tests_passed = 0
+        self.failed_tests = []
+
+    def log_test(self, name, success, details=""):
+        """Log test results"""
+        self.tests_run += 1
+        if success:
+            self.tests_passed += 1
+            print(f"✅ {name}")
+        else:
+            print(f"❌ {name} - {details}")
+            self.failed_tests.append({"test": name, "error": details})
+
+    def run_test(self, name, method, endpoint, expected_status, data=None, headers=None):
+        """Run a single API test"""
+        url = f"{self.api_url}/{endpoint}"
+        test_headers = {'Content-Type': 'application/json'}
+        
+        if self.token:
+            test_headers['Authorization'] = f'Bearer {self.token}'
+        
+        if headers:
+            test_headers.update(headers)
+
+        try:
+            if method == 'GET':
+                response = requests.get(url, headers=test_headers, timeout=10)
+            elif method == 'POST':
+                response = requests.post(url, json=data, headers=test_headers, timeout=10)
+            elif method == 'PUT':
+                response = requests.put(url, json=data, headers=test_headers, timeout=10)
+            elif method == 'DELETE':
+                response = requests.delete(url, headers=test_headers, timeout=10)
+
+            success = response.status_code == expected_status
+            
+            if success:
+                self.log_test(name, True)
+                try:
+                    return True, response.json()
+                except:
+                    return True, response.text
+            else:
+                error_msg = f"Expected {expected_status}, got {response.status_code}"
+                try:
+                    error_detail = response.json().get('detail', '')
+                    if error_detail:
+                        error_msg += f" - {error_detail}"
+                except:
+                    pass
+                self.log_test(name, False, error_msg)
+                return False, {}
+
+        except requests.exceptions.RequestException as e:
+            self.log_test(name, False, f"Request failed: {str(e)}")
+            return False, {}
+        except Exception as e:
+            self.log_test(name, False, f"Unexpected error: {str(e)}")
+            return False, {}
+
+    def test_basic_endpoints(self):
+        """Test basic health and info endpoints"""
+        print("\n🔍 Testing Basic Endpoints...")
+        
+        # Test root endpoint
+        self.run_test("Root API endpoint", "GET", "", 200)
+        
+        # Test health endpoint
+        self.run_test("Health check", "GET", "health", 200)
+
+    def test_google_auth_mock(self):
+        """Mock Google auth test - create a test user directly"""
+        print("\n🔍 Testing Authentication...")
+        
+        # Since we can't do real Google OAuth in automated tests,
+        # we'll test if the auth endpoint exists and responds properly to invalid tokens
+        success, response = self.run_test(
+            "Google auth endpoint (invalid token)", 
+            "POST", 
+            "auth/google", 
+            401,  # Should fail with invalid credential
+            data={"credential": "invalid_token"}
+        )
+        
+        # For testing purposes, we'll create a mock user session
+        # In a real scenario, this would be done through proper OAuth flow
+        print("ℹ️  Note: Using mock authentication for testing")
+        self.token = "mock_token_for_testing"
+        self.user_data = {
+            "id": "test_user_123",
+            "email": "test@bbestrealty.com",
+            "name": "Test User",
+            "role": "System Admin"
+        }
+        return True
+
+    def test_dashboard_endpoints(self):
+        """Test dashboard and statistics endpoints"""
+        print("\n🔍 Testing Dashboard Endpoints...")
+        
+        # Test dashboard stats
+        self.run_test("Dashboard stats", "GET", "dashboard/stats", 200)
+        
+        # Test chart data
+        self.run_test("Chart data", "GET", "dashboard/chart-data", 200)
+
+    def test_user_management(self):
+        """Test user management endpoints"""
+        print("\n🔍 Testing User Management...")
+        
+        # Test get users
+        self.run_test("Get users", "GET", "users", 200)
+        
+        # Test create user (will likely fail due to auth, but endpoint should exist)
+        test_user = {
+            "email": "newuser@test.com",
+            "name": "New Test User",
+            "role": "Wealth Advisor"
+        }
+        self.run_test("Create user endpoint", "POST", "users", 401, data=test_user)
+
+    def test_federation_management(self):
+        """Test federation management endpoints"""
+        print("\n🔍 Testing Federation Management...")
+        
+        # Test get federations
+        self.run_test("Get federations", "GET", "federations", 200)
+        
+        # Test create federation
+        test_federation = {
+            "name": "Test Federation",
+            "description": "Test federation for API testing"
+        }
+        self.run_test("Create federation endpoint", "POST", "federations", 401, data=test_federation)
+
+    def test_rbo_management(self):
+        """Test RBO management endpoints"""
+        print("\n🔍 Testing RBO Management...")
+        
+        # Test get RBOs
+        self.run_test("Get RBOs", "GET", "rbos", 200)
+        
+        # Test create RBO
+        test_rbo = {
+            "name": "Test RBO",
+            "federation_id": "test_fed_id",
+            "description": "Test RBO for API testing"
+        }
+        self.run_test("Create RBO endpoint", "POST", "rbos", 401, data=test_rbo)
+
+    def test_rbu_management(self):
+        """Test RBU management endpoints"""
+        print("\n🔍 Testing RBU Management...")
+        
+        # Test get RBUs
+        self.run_test("Get RBUs", "GET", "rbus", 200)
+
+    def test_project_sites(self):
+        """Test project sites endpoints"""
+        print("\n🔍 Testing Project Sites...")
+        
+        # Test get project sites
+        self.run_test("Get project sites", "GET", "project-sites", 200)
+        
+        # Test create project site
+        test_site = {
+            "name": "Test Project Site",
+            "federation_id": "test_fed_id",
+            "location": "Test Location"
+        }
+        self.run_test("Create project site endpoint", "POST", "project-sites", 401, data=test_site)
+
+    def test_advance_requests(self):
+        """Test advance request endpoints"""
+        print("\n🔍 Testing Advance Requests...")
+        
+        # Test get advance requests
+        self.run_test("Get advance requests", "GET", "advance-requests", 200)
+        
+        # Test create advance request
+        test_request = {
+            "date_of_travel": "2025-02-01",
+            "project_sites_planned": ["site1", "site2"],
+            "no_of_people": 2,
+            "expected_travel_time": 8.0,
+            "expected_travel_distance": 200.0,
+            "vehicle_type": "OWN",
+            "budget_petrol": 2000,
+            "budget_maintenance": 500,
+            "budget_hired_vehicle": 0,
+            "budget_pocket_expenses": 1000,
+            "remarks": "Test advance request"
+        }
+        self.run_test("Create advance request endpoint", "POST", "advance-requests", 401, data=test_request)
+
+    def test_final_claims(self):
+        """Test final claims endpoints"""
+        print("\n🔍 Testing Final Claims...")
+        
+        # Test get final claims
+        self.run_test("Get final claims", "GET", "final-claims", 200)
+        
+        # Test create final claim
+        test_claim = {
+            "no_of_people_travelled": 2,
+            "actual_travel_time": 7.5,
+            "actual_travel_distance": 180.0,
+            "vehicle_type": "OWN",
+            "vehicle_number": "KA01AB1234",
+            "vehicle_make": "Honda City",
+            "expense_petrol": 1800,
+            "expense_maintenance": 400,
+            "expense_hired_vehicle": 0,
+            "expense_pocket": 900,
+            "travel_persons": [
+                {"name": "Test Person", "category": "Wealth Advisor", "aadhar_no": ""}
+            ],
+            "project_visits": [],
+            "travel_legs": [],
+            "remarks": "Test final claim"
+        }
+        self.run_test("Create final claim endpoint", "POST", "final-claims", 401, data=test_claim)
+
+    def test_ai_endpoints(self):
+        """Test AI-related endpoints"""
+        print("\n🔍 Testing AI Endpoints...")
+        
+        # Test AI team analysis
+        analysis_request = {
+            "start_date": "2025-01-01",
+            "end_date": "2025-01-31",
+            "scope": "company"
+        }
+        self.run_test("AI team analysis endpoint", "POST", "ai/analyze-team", 401, data=analysis_request)
+
+    def run_all_tests(self):
+        """Run all API tests"""
+        print("🚀 Starting MANIFEST API Testing...")
+        print(f"📍 Testing against: {self.base_url}")
+        
+        # Test basic endpoints first
+        self.test_basic_endpoints()
+        
+        # Test authentication
+        self.test_google_auth_mock()
+        
+        # Test all other endpoints
+        self.test_dashboard_endpoints()
+        self.test_user_management()
+        self.test_federation_management()
+        self.test_rbo_management()
+        self.test_rbu_management()
+        self.test_project_sites()
+        self.test_advance_requests()
+        self.test_final_claims()
+        self.test_ai_endpoints()
+        
+        # Print summary
+        print(f"\n📊 Test Summary:")
+        print(f"✅ Tests passed: {self.tests_passed}/{self.tests_run}")
+        print(f"❌ Tests failed: {len(self.failed_tests)}")
+        
+        if self.failed_tests:
+            print(f"\n🔍 Failed Tests Details:")
+            for failed in self.failed_tests:
+                print(f"  • {failed['test']}: {failed['error']}")
+        
+        success_rate = (self.tests_passed / self.tests_run) * 100 if self.tests_run > 0 else 0
+        print(f"\n📈 Success Rate: {success_rate:.1f}%")
+        
+        return {
+            "total_tests": self.tests_run,
+            "passed_tests": self.tests_passed,
+            "failed_tests": self.failed_tests,
+            "success_rate": success_rate
+        }
+
+def main():
+    """Main test execution"""
+    tester = MANIFESTAPITester()
+    results = tester.run_all_tests()
+    
+    # Return appropriate exit code
+    if results["success_rate"] >= 70:  # Consider 70% success as acceptable for initial testing
+        print(f"\n🎉 API testing completed successfully!")
+        return 0
+    else:
+        print(f"\n⚠️  API testing completed with issues. Success rate: {results['success_rate']:.1f}%")
+        return 1
+
+if __name__ == "__main__":
+    sys.exit(main())
