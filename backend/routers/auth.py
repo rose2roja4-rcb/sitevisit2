@@ -1,75 +1,100 @@
+"""
+Authentication Router - Emergent-managed Google OAuth
+REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
+"""
 import logging
-from datetime import datetime, timezone
-from fastapi import APIRouter, HTTPException
-from google.oauth2 import id_token
-from google.auth.transport import requests as google_requests
+from fastapi import APIRouter, HTTPException, Request, Response, Depends
+from pydantic import BaseModel
 
-from config import GOOGLE_CLIENT_ID
-from database import db
-from models import GoogleAuthRequest, TokenResponse, User, UserRole
-from services.auth_service import create_jwt_token
+from services.auth_service import (
+    exchange_session_id,
+    create_or_update_user,
+    create_session,
+    get_current_user,
+    delete_session,
+    set_session_cookie,
+    clear_session_cookie
+)
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
-@router.post("/google", response_model=TokenResponse)
-async def google_auth(request: GoogleAuthRequest):
-    """Authenticate user with Google OAuth credential"""
+class SessionRequest(BaseModel):
+    session_id: str
+
+@router.post("/session")
+async def process_session(request: SessionRequest, response: Response):
+    """
+    Exchange Emergent session_id for user data and create session
+    Called by frontend after Google OAuth redirect
+    """
     try:
-        # Verify Google token
-        idinfo = id_token.verify_oauth2_token(
-            request.credential, 
-            google_requests.Request(), 
-            GOOGLE_CLIENT_ID
-        )
+        # Exchange session_id with Emergent API
+        session_data = await exchange_session_id(request.session_id)
         
-        email = idinfo.get("email")
-        name = idinfo.get("name", email.split("@")[0])
-        picture = idinfo.get("picture", "")
+        # Create or update user in database
+        user = await create_or_update_user(session_data)
         
-        # Check if user exists
-        existing_user = await db.users.find_one({"email": email}, {"_id": 0})
+        # Create session in database
+        session_token = session_data.get("session_token")
+        if not session_token:
+            raise HTTPException(status_code=500, detail="No session token received")
         
-        if existing_user:
-            # Update avatar if changed
-            if picture and existing_user.get("avatar_url") != picture:
-                await db.users.update_one(
-                    {"id": existing_user["id"]},
-                    {"$set": {"avatar_url": picture, "updated_at": datetime.now(timezone.utc).isoformat()}}
-                )
-                existing_user["avatar_url"] = picture
-            
-            token = create_jwt_token(existing_user)
-            return TokenResponse(access_token=token, user=existing_user)
+        await create_session(user["user_id"], session_token)
         
-        # Create new user with default role
-        new_user = User(
-            email=email,
-            name=name,
-            role=UserRole.WEALTH_ADVISOR,
-            avatar_url=picture
-        )
-        user_dict = new_user.model_dump()
-        user_dict["created_at"] = user_dict["created_at"].isoformat()
-        user_dict["updated_at"] = user_dict["updated_at"].isoformat()
+        # Set httpOnly cookie
+        set_session_cookie(response, session_token)
         
-        await db.users.insert_one(user_dict)
+        logger.info(f"User {user['email']} logged in successfully")
         
-        # Remove MongoDB _id
-        user_dict.pop("_id", None)
+        return {
+            "success": True,
+            "user": user
+        }
         
-        token = create_jwt_token(user_dict)
-        return TokenResponse(access_token=token, user=user_dict)
-        
-    except ValueError as e:
-        logger.error(f"Google auth error: {e}")
-        raise HTTPException(status_code=401, detail="Invalid Google token")
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Session processing error: {e}")
+        raise HTTPException(status_code=500, detail="Authentication failed")
 
 @router.get("/me")
-async def get_me(current_user: dict = None):
-    """Get current authenticated user"""
-    from services.auth_service import get_current_user
-    from fastapi import Depends
-    # This endpoint needs to be called with the dependency injected from the main router
-    return current_user
+async def get_me(request: Request):
+    """
+    Get current authenticated user
+    Validates session from cookie or Authorization header
+    """
+    user = await get_current_user(request)
+    return user
+
+@router.post("/logout")
+async def logout(request: Request, response: Response):
+    """
+    Logout user - delete session and clear cookie
+    """
+    session_token = request.cookies.get("session_token")
+    
+    if not session_token:
+        auth_header = request.headers.get("Authorization")
+        if auth_header and auth_header.startswith("Bearer "):
+            session_token = auth_header[7:]
+    
+    if session_token:
+        await delete_session(session_token)
+    
+    clear_session_cookie(response)
+    
+    return {"success": True, "message": "Logged out successfully"}
+
+# Legacy endpoint for backward compatibility (will be deprecated)
+@router.post("/google")
+async def google_auth_legacy(request: Request):
+    """
+    Legacy Google OAuth endpoint - deprecated
+    Use /auth/session with Emergent OAuth instead
+    """
+    raise HTTPException(
+        status_code=410,
+        detail="This endpoint is deprecated. Please use Emergent OAuth flow."
+    )
