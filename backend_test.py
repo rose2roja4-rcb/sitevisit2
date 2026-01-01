@@ -330,22 +330,62 @@ class MANIFESTAPITester:
         }
         self.run_test("Create final claim", "POST", "final-claims", 200, data=test_claim)
 
-    def test_ai_endpoints(self):
+    async def test_ai_endpoints(self):
         """Test AI-related endpoints"""
         print("\n🔍 Testing AI Endpoints...")
         
-        # Test AI team analysis - expect 520 due to budget limits on LLM service
+        # For AI analysis, we need a role that's authorized (CEO, Marketing Head, etc.)
+        # Create a temporary CEO user for this test
+        ceo_user_data = {
+            "id": f"ceo_user_{uuid.uuid4().hex[:8]}",
+            "email": "ceo@bbestrealty.com",
+            "name": "CEO Test User",
+            "role": "CEO",
+            "federation_id": "test_federation_id",
+            "rbo_id": "test_rbo_id",
+            "rbu_id": "test_rbu_id",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }
+        
+        # Create JWT for CEO user
+        JWT_SECRET = "manifest-site-visit-secret-key-2025"
+        JWT_ALGORITHM = "HS256"
+        payload = {
+            "sub": ceo_user_data["id"],
+            "email": ceo_user_data["email"],
+            "role": ceo_user_data["role"],
+            "exp": datetime.now(timezone.utc) + timedelta(hours=24)
+        }
+        ceo_token = jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+        
+        # Insert CEO user into database
+        if self.db is not None:
+            await self.db.users.insert_one(ceo_user_data)
+        
+        # Test AI team analysis with CEO token
         analysis_request = {
             "start_date": "2025-01-01",
             "end_date": "2025-01-31",
             "scope": "company",
             "scope_id": None
         }
-        # Note: AI service may fail due to budget limits, so we test endpoint availability
+        
+        # Temporarily switch to CEO token
+        original_token = self.token
+        self.token = ceo_token
+        
         success, response = self.run_test("AI team analysis endpoint", "POST", "ai/analyze-team", 200, data=analysis_request)
         if not success:
             # If it fails due to budget, that's expected - the endpoint is working
             print("ℹ️  AI analysis failed due to LLM budget limits - endpoint is functional")
+        
+        # Restore original token
+        self.token = original_token
+        
+        # Clean up CEO user
+        if self.db is not None:
+            await self.db.users.delete_one({"id": ceo_user_data["id"]})
 
     async def run_all_tests(self):
         """Run all API tests"""
