@@ -264,10 +264,10 @@ class MANIFESTAPITester:
         # Test get advance requests
         self.run_test("Get advance requests", "GET", "advance-requests", 200)
         
-        # Test create advance request
+        # Test create advance request with proper data
         test_request = {
             "date_of_travel": "2025-02-01",
-            "project_sites_planned": ["site1", "site2"],
+            "project_sites_planned": ["Mumbai Site", "Pune Site"],
             "no_of_people": 2,
             "expected_travel_time": 8.0,
             "expected_travel_distance": 200.0,
@@ -276,9 +276,9 @@ class MANIFESTAPITester:
             "budget_maintenance": 500,
             "budget_hired_vehicle": 0,
             "budget_pocket_expenses": 1000,
-            "remarks": "Test advance request"
+            "remarks": "Test advance request for API testing"
         }
-        self.run_test("Create advance request endpoint", "POST", "advance-requests", 401, data=test_request)
+        self.run_test("Create advance request", "POST", "advance-requests", 200, data=test_request)
 
     def test_final_claims(self):
         """Test final claims endpoints"""
