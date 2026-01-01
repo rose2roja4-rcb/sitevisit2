@@ -360,8 +360,9 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Photo Upload"
-    - "AI Document Extraction"
+    - "Google OAuth Authentication"
+    - "Login Page with Google OAuth"
+    - "Dashboard Page"
   stuck_tasks: 
     - "AI Team Analysis"
   test_all: false
@@ -372,3 +373,5 @@ agent_communication:
     message: "Completed major backend refactoring. The monolithic server.py has been split into modular structure: config.py, database.py, models/ (5 model files), routers/ (8 router files), services/ (auth_service.py, ai_service.py), utils/ (helpers.py). The backend successfully starts and API root/health endpoints work. Please test all backend APIs comprehensively and verify the frontend still connects properly. Use Google OAuth flow to test authenticated endpoints. Test file: /app/backend/tests/test_api.py"
   - agent: "testing"
     message: "✅ Backend testing completed with 95% success rate (19/20 tests passed). MAJOR SUCCESS: Backend refactoring is working perfectly! All core workflows functional: ✅ Authentication (Google OAuth, JWT) ✅ User Management (CRUD with role validation) ✅ Organization Management (Federations, RBOs, RBUs, Project Sites) ✅ Advance Request Workflow (complete CRUD with business logic) ✅ Final Claim Workflow (complete CRUD with data validation) ✅ Dashboard Statistics. ISSUE FOUND: AI Team Analysis failing due to LLM budget exceeded (cost: 6.77, max: 6.4). Photo Upload and AI Document Extraction not tested (require file uploads). Backend is production-ready for core business workflows."
+  - agent: "main"
+    message: "Implemented Emergent-managed Google OAuth authentication. Key changes: 1) Backend: New /api/auth/session endpoint exchanges session_id for user data, creates session in MongoDB user_sessions collection, sets httpOnly cookie. /api/auth/me validates session from cookie/header. /api/auth/logout clears session. 2) Frontend: Created AuthCallback component to process session_id from URL fragment. Updated LoginPage with custom Google button redirecting to auth.emergentagent.com. Updated App.js to detect session_id synchronously. Updated AuthContext for cookie-based auth. Testing needed: Create test user/session in MongoDB, test /api/auth/me with session token, test login flow via browser. Refer to /app/auth_testing.md for testing playbook."
