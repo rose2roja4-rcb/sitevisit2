@@ -76,8 +76,21 @@ function AppRouter() {
       <Route path="/project-sites" element={<ProtectedRoute><ProjectSitesPage /></ProtectedRoute>} />
       <Route path="/ai-analysis" element={<ProtectedRoute><AIAnalysisPage /></ProtectedRoute>} />
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      {/* Catch-all route for any path with session_id in hash */}
+      <Route path="*" element={<AuthCallbackOrRedirect />} />
     </Routes>
   );
+}
+
+// Component to handle any route that might have session_id in hash
+function AuthCallbackOrRedirect() {
+  const location = useLocation();
+  
+  if (location.hash?.includes('session_id=')) {
+    return <AuthCallback />;
+  }
+  
+  return <Navigate to="/dashboard" replace />;
 }
 
 function App() {
