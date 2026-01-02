@@ -48,7 +48,7 @@ async def get_advance_requests(
     
     # Enrich with requester name
     for req in requests:
-        requester = await db.users.find_one({"id": req.get("requester_id")}, {"_id": 0, "name": 1})
+        requester = await db.users.find_one({"user_id": req.get("requester_id")}, {"_id": 0, "name": 1})
         req["requester_name"] = requester.get("name") if requester else "Unknown"
     
     return requests
