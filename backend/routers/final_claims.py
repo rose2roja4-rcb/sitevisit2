@@ -54,7 +54,7 @@ async def get_final_claims(
     
     # Enrich with claimant name
     for claim in claims:
-        claimant = await db.users.find_one({"id": claim.get("claimant_id")}, {"_id": 0, "name": 1})
+        claimant = await db.users.find_one({"user_id": claim.get("claimant_id")}, {"_id": 0, "name": 1})
         claim["claimant_name"] = claimant.get("name") if claimant else "Unknown"
     
     return claims
