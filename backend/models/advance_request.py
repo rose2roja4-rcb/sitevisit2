@@ -22,8 +22,8 @@ class AdvanceRequest(AdvanceRequestBase):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     reference_no: str = ""
     requester_id: str = ""
-    federation_id: str = ""
-    rbo_id: str = ""
+    federation_id: Optional[str] = None
+    rbo_id: Optional[str] = None
     rbu_id: Optional[str] = None
     total_budget: float = 0
     advance_amount: float = 0
