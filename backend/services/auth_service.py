@@ -1,7 +1,10 @@
 import httpx
+import logging
 from datetime import datetime, timezone, timedelta
 from fastapi import HTTPException, Request, Response
 from database import db
+
+logger = logging.getLogger(__name__)
 
 # Session configuration
 SESSION_EXPIRY_DAYS = 7
@@ -13,15 +16,27 @@ async def exchange_session_id(session_id: str) -> dict:
     """
     async with httpx.AsyncClient() as client:
         try:
+            logger.info(f"Exchanging session_id: {session_id[:20]}...")
             response = await client.get(
                 EMERGENT_SESSION_API,
                 headers={"X-Session-ID": session_id},
                 timeout=10.0
             )
+            logger.info(f"Emergent API response status: {response.status_code}")
+            
+            if response.status_code == 404:
+                logger.error(f"Session ID not found or already used: {session_id[:20]}...")
+                raise HTTPException(status_code=401, detail="Session ID not found or already used. Please try logging in again.")
+            
             if response.status_code != 200:
+                logger.error(f"Emergent API error: {response.status_code} - {response.text}")
                 raise HTTPException(status_code=401, detail="Invalid session ID")
-            return response.json()
+            
+            data = response.json()
+            logger.info(f"Successfully retrieved user data for: {data.get('email', 'unknown')}")
+            return data
         except httpx.RequestError as e:
+            logger.error(f"HTTP request error: {e}")
             raise HTTPException(status_code=500, detail=f"Auth service error: {str(e)}")
 
 async def create_or_update_user(user_data: dict) -> dict:
