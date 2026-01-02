@@ -23,7 +23,7 @@ async def get_final_claims(
     role = current_user["role"]
     
     if my_claims:
-        query["claimant_id"] = current_user["id"]
+        query["claimant_id"] = current_user["user_id"]
     elif pending_verification:
         if role == UserRole.PROJECT_SITE_MANAGER:
             query["status"] = ClaimStatus.SUBMITTED
@@ -78,7 +78,7 @@ async def create_final_claim(data: FinalClaimBase, current_user: dict = Depends(
     claim = FinalClaim(
         **data.model_dump(),
         reference_no=generate_reference_no("CLM"),
-        claimant_id=current_user["id"],
+        claimant_id=current_user["user_id"],
         federation_id=hierarchy.get("federation_id", ""),
         rbo_id=hierarchy.get("rbo_id", ""),
         rbu_id=hierarchy.get("rbu_id"),
@@ -103,7 +103,7 @@ async def submit_final_claim(claim_id: str, current_user: dict = Depends(get_cur
     if not existing:
         raise HTTPException(status_code=404, detail="Claim not found")
     
-    if existing["claimant_id"] != current_user["id"]:
+    if existing["claimant_id"] != current_user["user_id"]:
         raise HTTPException(status_code=403, detail="Not authorized")
     
     await db.final_claims.update_one(
@@ -128,7 +128,7 @@ async def verify_final_claim(claim_id: str, action: ApprovalAction, current_user
         {"id": claim_id},
         {"$set": {
             "status": new_status,
-            "verifier_id": current_user["id"],
+            "verifier_id": current_user["user_id"],
             "verification_date": datetime.now(timezone.utc).isoformat(),
             "verification_remarks": action.remarks,
             "updated_at": datetime.now(timezone.utc).isoformat()
@@ -152,7 +152,7 @@ async def approve_final_claim(claim_id: str, action: ApprovalAction, current_use
         {"id": claim_id},
         {"$set": {
             "status": new_status,
-            "approver_id": current_user["id"],
+            "approver_id": current_user["user_id"],
             "approval_date": datetime.now(timezone.utc).isoformat(),
             "approval_remarks": action.remarks,
             "updated_at": datetime.now(timezone.utc).isoformat()
@@ -174,7 +174,7 @@ async def pay_final_claim(claim_id: str, payment: PaymentAction, current_user: d
         {"id": claim_id},
         {"$set": {
             "status": ClaimStatus.PAID,
-            "payment_user_id": current_user["id"],
+            "payment_user_id": current_user["user_id"],
             "payment_date": datetime.now(timezone.utc).isoformat(),
             "payment_reference": payment.payment_reference,
             "updated_at": datetime.now(timezone.utc).isoformat()

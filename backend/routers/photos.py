@@ -36,7 +36,7 @@ async def upload_photo(
     photo = SiteVisitPhoto(
         claim_id=claim_id,
         project_site_id=project_site_id,
-        uploaded_by=current_user["id"],
+        uploaded_by=current_user["user_id"],
         photo_url=photo_url,
         caption=caption
     )

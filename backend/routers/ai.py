@@ -120,11 +120,11 @@ async def analyze_team(request: AIAnalysisRequest, current_user: dict = Depends(
         }
         
         # Call AI service
-        result = await analyze_team_performance(analysis_data, current_user["id"])
+        result = await analyze_team_performance(analysis_data, current_user["user_id"])
         
         # Save analysis log
         log = AIAnalysisLog(
-            run_by_user_id=current_user["id"],
+            run_by_user_id=current_user["user_id"],
             scope=request.scope,
             input_parameters={
                 "start_date": request.start_date,

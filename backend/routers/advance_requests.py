@@ -21,7 +21,7 @@ async def get_advance_requests(
     role = current_user["role"]
     
     if my_requests:
-        query["requester_id"] = current_user["id"]
+        query["requester_id"] = current_user["user_id"]
     elif pending_approval:
         if role == UserRole.RBO_HEAD:
             query["rbo_id"] = current_user.get("rbo_id")
@@ -64,7 +64,7 @@ async def create_advance_request(data: AdvanceRequestBase, current_user: dict = 
     request = AdvanceRequest(
         **data.model_dump(),
         reference_no=generate_reference_no("ADV"),
-        requester_id=current_user["id"],
+        requester_id=current_user["user_id"],
         federation_id=hierarchy.get("federation_id", ""),
         rbo_id=hierarchy.get("rbo_id", ""),
         rbu_id=hierarchy.get("rbu_id"),
@@ -88,7 +88,7 @@ async def update_advance_request(request_id: str, data: AdvanceRequestBase, curr
     if not existing:
         raise HTTPException(status_code=404, detail="Request not found")
     
-    if existing["requester_id"] != current_user["id"]:
+    if existing["requester_id"] != current_user["user_id"]:
         raise HTTPException(status_code=403, detail="Not authorized to edit this request")
     
     if existing["status"] not in [AdvanceStatus.DRAFT, AdvanceStatus.REJECTED]:
@@ -113,7 +113,7 @@ async def submit_advance_request(request_id: str, current_user: dict = Depends(g
     if not existing:
         raise HTTPException(status_code=404, detail="Request not found")
     
-    if existing["requester_id"] != current_user["id"]:
+    if existing["requester_id"] != current_user["user_id"]:
         raise HTTPException(status_code=403, detail="Not authorized")
     
     if existing["status"] not in [AdvanceStatus.DRAFT, AdvanceStatus.REJECTED]:
@@ -150,7 +150,7 @@ async def approve_advance_request(request_id: str, action: ApprovalAction, curre
         {"id": request_id},
         {"$set": {
             "status": new_status,
-            "approver_id": current_user["id"],
+            "approver_id": current_user["user_id"],
             "approval_date": datetime.now(timezone.utc).isoformat(),
             "approval_remarks": action.remarks,
             "updated_at": datetime.now(timezone.utc).isoformat()
@@ -175,7 +175,7 @@ async def pay_advance_request(request_id: str, payment: PaymentAction, current_u
         {"id": request_id},
         {"$set": {
             "status": AdvanceStatus.PAID,
-            "payment_user_id": current_user["id"],
+            "payment_user_id": current_user["user_id"],
             "payment_date": datetime.now(timezone.utc).isoformat(),
             "payment_reference": payment.payment_reference,
             "updated_at": datetime.now(timezone.utc).isoformat()
