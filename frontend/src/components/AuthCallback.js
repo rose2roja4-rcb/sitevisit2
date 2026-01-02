@@ -25,6 +25,8 @@ const AuthCallback = () => {
       try {
         // Extract session_id from URL fragment
         const hash = location.hash;
+        console.log('Processing OAuth callback, hash:', hash);
+        
         const sessionIdMatch = hash.match(/session_id=([^&]+)/);
         
         if (!sessionIdMatch) {
@@ -34,17 +36,22 @@ const AuthCallback = () => {
         }
 
         const sessionId = sessionIdMatch[1];
+        console.log('Extracted session_id:', sessionId.substring(0, 20) + '...');
         
         // Exchange session_id with backend
+        console.log('Calling backend /api/auth/session...');
         const response = await axios.post(
           `${API}/auth/session`,
           { session_id: sessionId },
           { withCredentials: true }
         );
 
+        console.log('Backend response:', response.data);
+
         if (response.data.success && response.data.user) {
           // Update AuthContext with user data
           setAuthUser(response.data.user);
+          console.log('User authenticated:', response.data.user.email);
           
           // Navigate to dashboard
           navigate('/dashboard', { replace: true });
@@ -53,6 +60,12 @@ const AuthCallback = () => {
         }
       } catch (error) {
         console.error('Auth callback error:', error);
+        console.error('Error details:', error.response?.data || error.message);
+        
+        // Show user-friendly error
+        const errorMessage = error.response?.data?.detail || 'Authentication failed. Please try again.';
+        alert(errorMessage);
+        
         navigate('/login', { replace: true });
       }
     };
