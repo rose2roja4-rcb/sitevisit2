@@ -20,12 +20,6 @@ import "./App.css";
 // Protected route wrapper
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
-  const location = useLocation();
-  
-  // If user data was passed from AuthCallback, use it immediately
-  if (location.state?.user) {
-    return <Layout>{children}</Layout>;
-  }
   
   if (loading) {
     return (
