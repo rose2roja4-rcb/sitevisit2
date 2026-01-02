@@ -283,7 +283,7 @@ const AdvanceRequestsPage = () => {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-2">
-                        {request.status === 'Draft' && request.requester_id === user?.id && (
+                        {request.status === 'Draft' && request.requester_id === user?.user_id && (
                           <Button 
                             size="sm" 
                             variant="outline"

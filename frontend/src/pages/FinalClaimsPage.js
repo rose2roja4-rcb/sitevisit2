@@ -331,7 +331,7 @@ const FinalClaimsPage = () => {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-2">
-                        {claim.status === 'Draft' && claim.claimant_id === user?.id && (
+                        {claim.status === 'Draft' && claim.claimant_id === user?.user_id && (
                           <Button 
                             size="sm" 
                             variant="outline"
