@@ -59,9 +59,9 @@ async def update_user(user_id: str, user_data: UserCreate, current_user: dict = 
     update_dict = user_data.model_dump()
     update_dict["updated_at"] = datetime.now(timezone.utc).isoformat()
     
-    result = await db.users.update_one({"id": user_id}, {"$set": update_dict})
+    result = await db.users.update_one({"user_id": user_id}, {"$set": update_dict})
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="User not found")
     
-    updated = await db.users.find_one({"id": user_id}, {"_id": 0})
+    updated = await db.users.find_one({"user_id": user_id}, {"_id": 0})
     return updated
