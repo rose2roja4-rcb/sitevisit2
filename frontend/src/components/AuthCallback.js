@@ -5,6 +5,7 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
+import { useAuth } from '../context/AuthContext';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -12,6 +13,7 @@ const API = `${BACKEND_URL}/api`;
 const AuthCallback = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { setAuthUser } = useAuth();
   const hasProcessed = useRef(false);
 
   useEffect(() => {
@@ -41,11 +43,11 @@ const AuthCallback = () => {
         );
 
         if (response.data.success && response.data.user) {
-          // Navigate to dashboard with user data
-          navigate('/dashboard', { 
-            replace: true, 
-            state: { user: response.data.user } 
-          });
+          // Update AuthContext with user data
+          setAuthUser(response.data.user);
+          
+          // Navigate to dashboard
+          navigate('/dashboard', { replace: true });
         } else {
           throw new Error('Invalid response from auth endpoint');
         }
@@ -56,7 +58,7 @@ const AuthCallback = () => {
     };
 
     processSession();
-  }, [navigate, location.hash]);
+  }, [navigate, location.hash, setAuthUser]);
 
   // Minimal loading UI - process silently
   return (
