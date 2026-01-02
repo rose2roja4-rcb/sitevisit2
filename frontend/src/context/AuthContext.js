@@ -25,6 +25,13 @@ export const AuthProvider = ({ children }) => {
   // Check existing session on mount
   useEffect(() => {
     const checkAuth = async () => {
+      // Skip initial auth check if there's a session_id in the URL
+      // The AuthCallback component will handle processing it
+      if (window.location.hash?.includes('session_id=')) {
+        setLoading(false);
+        return;
+      }
+      
       try {
         const response = await axios.get(`${API}/auth/me`, {
           withCredentials: true
